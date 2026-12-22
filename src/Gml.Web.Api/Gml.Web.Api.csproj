@@ -26,6 +26,7 @@
     <PackageReference Include="Gml.Core" Version="2026.1.0-beta1"/>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13"/>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13"/>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.13"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13">
       <PrivateAssets>all</PrivateAssets>
