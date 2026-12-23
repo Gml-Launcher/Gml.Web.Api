@@ -1236,6 +1236,15 @@ public static class EndpointsExtensions
             .WithName("Get actual launcher version")
             .WithTags("Launcher");
 
+        app.MapGet("/api/v1/launcher/build-requirements", LauncherUpdateHandler.GetBuildRequirements)
+            .WithSummary("Проверка ресурсов сервера для сборки лаунчера")
+            .WithName("Get launcher build requirements")
+            .WithTags("Launcher")
+            .Produces<ResponseMessage<LauncherBuildRequirements>>()
+            .Produces((int)HttpStatusCode.Unauthorized)
+            .Produces((int)HttpStatusCode.Forbidden)
+            .RequireAuthorization("perm:launcher.update");
+
         app.MapGet("/api/v1/launcher/builds", LauncherUpdateHandler.GetBuilds)
             .WithOpenApi(generatedOperation =>
             {

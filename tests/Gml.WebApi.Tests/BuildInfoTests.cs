@@ -175,6 +175,31 @@ public class BuildInfoTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 
+    [TestCase(null, null, HttpStatusCode.Unauthorized)]
+    [TestCase("User", "launcher.view", HttpStatusCode.Forbidden)]
+    [TestCase("User", "launcher.update", HttpStatusCode.OK)]
+    [TestCase("Admin", null, HttpStatusCode.OK)]
+    public async Task BuildRequirementsRequireLauncherUpdate(string? role, string? permission, HttpStatusCode status)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/launcher/build-requirements");
+        if (role != null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CreateJwt(role, permission: permission));
+
+        using var response = await _client.SendAsync(request);
+        Assert.That(response.StatusCode, Is.EqualTo(status));
+        if (status != HttpStatusCode.OK) return;
+
+        var body = await response.Content.ReadFromJsonAsync<ResponseMessage<LauncherBuildRequirements>>();
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
+            Assert.That(body?.StatusCode, Is.EqualTo(200));
+            Assert.That(body?.Data?.Thresholds.CpuCores, Is.EqualTo(2));
+            Assert.That(body?.Data?.Metrics.CpuCores, Is.GreaterThan(0));
+            Assert.That(body?.Data?.ShouldWarn, Is.EqualTo(body?.Data?.Reasons.Count > 0));
+        });
+    }
+
     private async Task<HttpResponseMessage> GetVersion(string? token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, VersionPath);
@@ -184,11 +209,13 @@ public class BuildInfoTests
     }
 
     private static string CreateJwt(string? role = null, DateTime? expires = null,
-        string issuer = "gml-api", string audience = "gml-clients", string key = SecurityKey)
+        string issuer = "gml-api", string audience = "gml-clients", string key = SecurityKey, string? permission = null)
     {
         var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, "1") };
         if (role != null)
             claims.Add(new Claim(ClaimTypes.Role, role));
+        if (permission != null)
+            claims.Add(new Claim("perm", permission));
         var token = new JwtSecurityToken(
             issuer: issuer,
             audience: audience,

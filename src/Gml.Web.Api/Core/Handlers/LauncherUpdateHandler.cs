@@ -3,6 +3,7 @@ using MapsterMapper;
 using Gml.Domains.Launcher;
 using Gml.Dto.Launcher;
 using Gml.Dto.Messages;
+using Gml.Web.Api.Core.Services;
 using GmlCore.Interfaces;
 
 namespace Gml.Web.Api.Core.Handlers;
@@ -12,6 +13,13 @@ public class LauncherUpdateHandler : ILauncherUpdateHandler
     public static IResult GetActualVersion(IGmlManager gmlManager)
     {
         return Results.Ok(ResponseMessage.Create(gmlManager.LauncherInfo.ActualLauncherVersion, string.Empty, HttpStatusCode.OK));
+    }
+
+    public static IResult GetBuildRequirements(HttpContext context, IGmlManager gmlManager)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var requirements = LauncherBuildRequirements.Read(gmlManager.LauncherInfo.InstallationDirectory);
+        return Results.Ok(ResponseMessage.Create(requirements, string.Empty, HttpStatusCode.OK));
     }
 
     public static async Task<IResult> GetBuilds(IGmlManager gmlManager, IMapper mapper)
